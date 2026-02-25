@@ -1,0 +1,116 @@
+from telebot import TeleBot
+from telebot import types
+from datetime import datetime
+import pytz 
+
+TOKEN = '8137715229:AAF9iAHDdL5AiPDaghwyO1pmDv2debM7mUU'
+bot = TeleBot(TOKEN)
+
+data_time={
+    'Египет':'Africa/Cairo','Германия':'Europe/Berlin','Испания':'Europe/Madrid','Италия':'Europe/Rome','Саудовская Аравия':'Asia/Riyadh','Казахстан':'Asia/Almaty'
+}
+#def get_time(country_name):
+#"Привет, я бот для узнавания времени в других странах🚩, Вы готовы к роботе?"
+
+
+#def view_time(id,country_name):
+
+@bot.message_handler(commands=['start'])
+def hellomessage(message):
+    url = 'https://i.pinimg.com/736x/c9/f9/69/c9f969d2cef4dca3f630483d02438587.jpg'
+    bot.send_photo(message.chat.id, url, reply_to_message_id=message.message_id)
+    bot.reply_to(message,"\n/begin- запуск бота\n/help-помощь\n/secret-пасхалочка")
+    bot.register_next_step_handler(message,start_bot)
+
+#-------------------------------------------------------------------------------#  
+
+@bot.message_handler(commands=['begin'])
+def start_bot(message):
+    url = 'https://i.pinimg.com/736x/41/06/b3/4106b37e6f8483a756ab76fc1531af16.jpg'
+    bot.send_photo(message.chat.id, url, reply_to_message_id=message.message_id)
+    bot.reply_to(message, "Привет, я бот для узнавания времени в других странах🚩, Вы готовы к работе(да или нет))?")
+    bot.register_next_step_handler(message,answermessage)
+
+#-------------------------------------------------------------------------------#   
+
+def answermessage(message):
+    lower_message = message.text.lower()
+    if lower_message == 'yes':
+        url = 'https://i.pinimg.com/736x/68/5a/f1/685af1710bb56cc98b303ebd21d02a28.jpg'
+        bot.send_photo(message.chat.id, url, reply_to_message_id=message.message_id)
+        bot.send_message(message.chat.id,"В какой стране вы хотите узнать время🕰️?")
+    elif lower_message == 'no':
+        bot.send_message(message.chat.id,"Если нужна помощью пишите: /help")
+        bot.register_next_step_handler(message,send_help)
+    else:
+        bot.send_message(message.chat.id,"вам нужно ответить да или нет, не ну если в край слабоумный то пиши/help")
+
+#-------------------------------------------------------------------------------#    
+
+@bot.message_handler(commands=['help'])
+def send_help(message):
+    url = 'https://i.pinimg.com/736x/15/7e/9c/157e9c7b3030081e43d9a5f28c856612.jpg'
+    bot.send_photo(message.chat.id, url, reply_to_message_id=message.message_id)
+    bot.send_message(message.chat.id, "ты без🧠")
+    bot.register_next_step_handler(message,send_secret)    
+
+#-------------------------------------------------------------------------------#   
+
+@bot.message_handler(commands=['secret'])
+def send_secret(message):
+    bot.send_message(message.chat.id, '💀ВСЕ ДОРОГИ ВИДУТ В ПАЙТОН💀')
+    url = 'https://i.pinimg.com/736x/68/5a/f1/685af1710bb56cc98b303ebd21d02a28.jpg'
+    bot.send_photo(message.chat.id, url, reply_to_message_id=message.message_id)
+
+#-------------------------------------------------------------------------------#  
+
+#@bot.callback_query_handler(func=lambda call: True)
+#def callback_button(call):
+    #country = call.data
+    #bot.answer_callback_query(call.id)
+    #bot.send_message(call.message.chat.id, country)
+
+@bot.message_handler(func=lambda message: message.text in ["Египет", "Германия", "Испания", "Италия"])
+def handle_country(message):
+    if message.text == 'Египет':
+        egypet= pytz.timezone('Africa/Cairo')
+        egypet_time = datetime.now(egypet)  
+        bot.reply_to(message,f"В Египте сейчас: {egypet_time.hour}:{egypet_time.minute}")
+    if message.text == 'Германия':
+        german= pytz.timezone('Europe/Berlin')
+        german_time = datetime.now(german)  
+        bot.reply_to(message,f"В Германии сейчас: {german_time.hour}:{german_time.minute}")
+    if message.text == 'Испания':
+        spain = pytz.timezone('Europe/Madrid')
+        spain_time = datetime.now(spain)  
+        bot.reply_to(message,f"В Испании сейчас: {spain_time.hour}:{spain_time.minute}")
+    if message.text == 'Италия':
+        italy= pytz.timezone('Europe/Rome')
+        italy_time = datetime.now(italy)  
+        bot.reply_to(message,f"В Италии сейчас: {italy_time.hour}:{italy_time.minute}")
+
+#-------------------------------------------------------------------------------#   
+
+def WhatConutry(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    button1 = types.KeyboardButton(text="Египет")
+    button2 = types.KeyboardButton(text="Германия")
+    button3 = types.KeyboardButton(text="Испания")
+    button4 = types.KeyboardButton(text="Италия")
+    #button5 = types.KeyboardButton(text="Саудовская Аравия")
+    #button6 = types.KeyboardButton(text="Казахстан")
+    markup.add(button1,button2)
+    markup.add(button3,button4)
+    #markup.add(button5,button6)
+    bot.send_message(
+        message.chat.id,
+        "Выбери страну:",
+        parse_mode='Markdown',
+        reply_markup=markup
+    )
+
+
+
+
+if __name__ == '__main__':
+    bot.polling(none_stop=True)
